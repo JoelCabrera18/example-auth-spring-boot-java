@@ -1,5 +1,7 @@
 package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 
+import org.springframework.stereotype.Service;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.InvalidCredentialsException;
@@ -17,6 +19,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.port.HashPort;
  * no implementa la lógica de autenticación. Se completa en el ciclo TDD tras
  * definir las pruebas.
  */
+@Service
 public class AuthenticateUserUseCaseImpl extends AuthenticateUserUseCase {
 
 	private final CredentialRepository credentialRepository;

@@ -1,5 +1,7 @@
 package com.backend.jwt_oauth_rbac_demo.session.application.signin;
 
+import org.springframework.stereotype.Service;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
@@ -25,6 +27,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.usecase.result.GenerateTok
  * falla, queda una sesión activa sin tokens, inutilizable y sin refresh token
  * que presentar; expira por sí sola.
  */
+@Service
 public class SignInService extends SignIn {
 
 	private final AuthenticateUserUseCase authenticateUser;

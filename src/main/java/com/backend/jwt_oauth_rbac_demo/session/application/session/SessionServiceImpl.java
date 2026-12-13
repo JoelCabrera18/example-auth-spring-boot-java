@@ -1,5 +1,7 @@
 package com.backend.jwt_oauth_rbac_demo.session.application.session;
 
+import org.springframework.stereotype.Service;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotFoundException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.repository.SessionRepository;
@@ -16,6 +18,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
  * flujo de inicio de sesión ({@code SignInService}) ni del caso de uso de
  * creación de sesión.
  */
+@Service
 public class SessionServiceImpl extends SessionService {
 
 	private final SessionRepository sessionRepository;

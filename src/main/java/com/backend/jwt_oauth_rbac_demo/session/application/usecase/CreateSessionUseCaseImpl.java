@@ -3,6 +3,8 @@ package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+import org.springframework.stereotype.Service;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
@@ -24,6 +26,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
  * agregado Session en estado ACTIVE y lo persiste. La sesión nace sin tokens;
  * los tokens se vinculan en GenerateTokensUseCase.
  */
+@Service
 public class CreateSessionUseCaseImpl extends CreateSessionUseCase {
 
 	private static final long SESSION_TTL_SECONDS = 3600;

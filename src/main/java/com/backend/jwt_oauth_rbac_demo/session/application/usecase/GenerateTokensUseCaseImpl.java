@@ -2,6 +2,8 @@ package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 
 import java.time.Instant;
 
+import org.springframework.stereotype.Service;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
@@ -30,6 +32,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshTokenHa
  * refresh token opaco. Solo el hash del refresh token se persiste en la
  * sesión; el valor en texto plano se devuelve una única vez.
  */
+@Service
 public class GenerateTokensUseCaseImpl extends GenerateTokensUseCase {
 
 	private static final long ACCESS_TOKEN_TTL_SECONDS = 900;

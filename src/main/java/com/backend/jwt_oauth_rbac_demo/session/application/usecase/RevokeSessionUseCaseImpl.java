@@ -2,6 +2,8 @@ package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 
 import java.time.Instant;
 
+import org.springframework.stereotype.Service;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.InvalidRefreshTokenException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotActiveException;
@@ -19,6 +21,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshToken;
  * Verifica que la sesión esté ACTIVE y que el refresh token presentado
  * corresponda al hash almacenado, y luego la lleva al estado terminal REVOKED.
  */
+@Service
 public class RevokeSessionUseCaseImpl extends RevokeSessionUseCase {
 
 	private final SessionRepository sessionRepository;
