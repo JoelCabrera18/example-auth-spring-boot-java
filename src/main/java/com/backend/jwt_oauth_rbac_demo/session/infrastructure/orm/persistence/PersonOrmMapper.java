@@ -18,7 +18,7 @@ public class PersonOrmMapper {
 	public Person toDomain(PersonOrmEntity e) {
 		return Person.reconstitute(
 			e.getId(),
-			new Code(e.getPersonCode()),
+			new Code(e.getPersonCode().toString()),
 			new Name(e.getFirstName()),
 			new Name(e.getLastName()),
 			new Email(e.getEmail()),
@@ -30,8 +30,7 @@ public class PersonOrmMapper {
 
 	public PersonOrmEntity toOrm(Person domain) {
 		return new PersonOrmEntity(
-			UUID.randomUUID(),
-			domain.getPersonCode().value(),
+			domain.getPersonCode() != null ? UUID.fromString(domain.getPersonCode().value()) : null,
 			domain.getFirstName().value(),
 			domain.getLastName().value(),
 			domain.getEmail().value(),

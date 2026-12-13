@@ -15,8 +15,11 @@ import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 import lombok.experimental.FieldDefaults;
+
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.entity.CredentialOrmEntity;
 
 /**
  * Entidad ORM de la tabla {@code person}.
@@ -28,9 +31,10 @@ import lombok.experimental.FieldDefaults;
 @Entity
 @Table(name = "person")
 @Getter
+@Setter
 @FieldDefaults(makeFinal = false, level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(of = "uuid")
-@ToString(exclude = "account")
+@EqualsAndHashCode(of = "personCode")
+@ToString(exclude = "credential")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PersonOrmEntity {
 
@@ -61,7 +65,7 @@ public class PersonOrmEntity {
 	private String availabilityState;
 
 	@OneToOne(mappedBy = "person")
-	private AccountOrmEntity account;
+	private CredentialOrmEntity credential;
 
 	public PersonOrmEntity(
 		UUID personCode,

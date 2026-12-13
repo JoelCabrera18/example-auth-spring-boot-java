@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -23,23 +24,24 @@ import lombok.ToString;
 import lombok.experimental.FieldDefaults;
 
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.SessionStatus;
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.entity.CredentialOrmEntity;
 
 /**
  * Entidad ORM de la tabla {@code session}.
  *
- * <p>La clave primaria es {@code id} (serial). El campo {@code uuid} es el
- * identificador de dominio. Pertenece a una {@link AccountOrmEntity} y puede
+ * <p>La clave primaria es {@code id} (serial). El campo {@code sessionCode} es el
+ * identificador de dominio. Pertenece a una {@link CredentialOrmEntity} y puede
  * tener muchos {@link TokenOrmEntity} asociados.</p>
  *
- * <p>No almacena datos de token directamente: esos viven en {@link TokenOrmEntity}.</p>
+ * <p>Los campos personId y authenticationType se obtienen mediante JOIN con Credential.</p>
  */
 @Entity
 @Table(name = "session")
 @Getter
 @Setter
 @FieldDefaults(makeFinal = false, level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(of = "uuid")
-@ToString(exclude = { "account", "tokens" })
+@EqualsAndHashCode(of = "sessionCode")
+@ToString(exclude = { "credential", "tokens" })
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class SessionOrmEntity {
 
@@ -66,22 +68,21 @@ public class SessionOrmEntity {
 	@Column(name = "revoked_at")
 	private Instant revokedAt;
 
-	@ManyToOne
-	@JoinColumn(name = "account_id", nullable = false)
-	private AccountOrmEntity account;
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "credential_id", nullable = false)
+	private CredentialOrmEntity credential;
 
 	@OneToMany(mappedBy = "session")
 	private List<TokenOrmEntity> tokens;
 
 	public SessionOrmEntity(
 		UUID sessionCode,
-		String sessionCode,
 		SessionStatus status,
 		Instant createdAt,
 		Instant updatedAt,
 		Instant expiresAt,
 		Instant revokedAt,
-		AccountOrmEntity account
+		CredentialOrmEntity credential
 	) {
 		this.sessionCode = sessionCode != null ? sessionCode : UUID.randomUUID();
 		this.status = status;
@@ -89,6 +90,6 @@ public class SessionOrmEntity {
 		this.updatedAt = updatedAt != null ? updatedAt : createdAt;
 		this.expiresAt = expiresAt;
 		this.revokedAt = revokedAt;
-		this.account = account;
+		this.credential = credential;
 	}
 }

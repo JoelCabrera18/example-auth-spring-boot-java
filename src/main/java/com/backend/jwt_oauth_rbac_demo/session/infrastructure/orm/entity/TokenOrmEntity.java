@@ -34,7 +34,7 @@ import lombok.experimental.FieldDefaults;
 @Getter
 @Setter
 @FieldDefaults(makeFinal = false, level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(of = "uuid")
+@EqualsAndHashCode(of = "code")
 @ToString(exclude = "session")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class TokenOrmEntity {
