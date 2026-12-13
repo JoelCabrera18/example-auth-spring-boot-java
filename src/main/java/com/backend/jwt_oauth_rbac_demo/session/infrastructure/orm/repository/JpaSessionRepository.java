@@ -1,4 +1,4 @@
-package com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.persistence;
+package com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.repository;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -12,6 +12,9 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.repository.SessionReposito
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
 import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.entity.CredentialOrmEntity;
 import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.entity.SessionOrmEntity;
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.mappers.SessionOrmMapper;
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.persistence.SpringCredentialRepository;
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.persistence.SpringSessionRepository;
 
 @Repository
 public class JpaSessionRepository extends SessionRepository {

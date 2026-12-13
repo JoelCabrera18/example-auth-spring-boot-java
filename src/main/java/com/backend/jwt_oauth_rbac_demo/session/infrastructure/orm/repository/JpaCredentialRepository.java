@@ -1,4 +1,4 @@
-package com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.persistence;
+package com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.repository;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -9,6 +9,8 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
 import com.backend.jwt_oauth_rbac_demo.session.domain.repository.CredentialRepository;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Email;
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.mappers.CredentialOrmMapper;
+import com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.persistence.SpringCredentialRepository;
 
 @Repository
 public class JpaCredentialRepository extends CredentialRepository {

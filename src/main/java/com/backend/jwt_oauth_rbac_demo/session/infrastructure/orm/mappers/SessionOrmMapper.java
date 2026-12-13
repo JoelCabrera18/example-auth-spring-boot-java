@@ -1,4 +1,4 @@
-package com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.persistence;
+package com.backend.jwt_oauth_rbac_demo.session.infrastructure.orm.mappers;
 
 import java.time.Instant;
 import java.util.Map;
