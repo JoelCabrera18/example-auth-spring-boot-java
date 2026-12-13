@@ -13,4 +13,6 @@ public abstract class PersonRepository {
 	public abstract Optional<Person> findById(Long personId);
 
 	public abstract Optional<Person> findByCode(Code personCode);
+
+	public abstract Person create(Person person);
 }

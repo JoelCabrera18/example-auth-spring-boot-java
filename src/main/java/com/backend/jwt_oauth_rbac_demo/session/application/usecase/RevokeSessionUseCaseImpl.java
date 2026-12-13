@@ -3,6 +3,7 @@ package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 import java.time.Instant;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.InvalidRefreshTokenException;
@@ -39,6 +40,7 @@ public class RevokeSessionUseCaseImpl extends RevokeSessionUseCase {
 	}
 
 	@Override
+	@Transactional
 	public RevokeSessionResult execute(RevokeSessionCommand command) {
 		if (command == null) {
 			throw new IllegalArgumentException("The command cannot be null");

@@ -33,10 +33,12 @@ public interface SpringSessionRepository extends JpaRepository<SessionOrmEntity,
 		WHERE s.sessionCode = :sessionCode
 		  AND s.status = :status
 		  AND s.expiresAt > :at
+		  AND s.accessTokenId = :accessTokenId
 	""")
 	Optional<SessionOrmEntity> findActiveByCode(
 		@Param("sessionCode") UUID sessionCode,
 		@Param("status") SessionStatus status,
-		@Param("at") java.time.Instant at
+		@Param("at") java.time.Instant at,
+		@Param("accessTokenId") UUID accessTokenId
 	);
 }

@@ -102,6 +102,23 @@ public class Credential {
 	}
 
 	/**
+	 * Crea una credencial nueva.
+	 *
+	 * El identificador de persistencia aún no existe: se asigna al guardar.
+	 */
+	public static Credential create(
+		Code credentialCode,
+		Long personId,
+		Email email,
+		PasswordHash passwordHash,
+		AuthenticationType authenticationType,
+		boolean enabled,
+		Instant lastAuthenticatedAt
+	) {
+		return new Credential(null, credentialCode, personId, email, passwordHash, authenticationType, enabled, lastAuthenticatedAt);
+	}
+
+	/**
 	 * Autenticación local: verifica la contraseña contra el hash almacenado.
 	 * Todos los fallos lanzan la misma excepción para no revelar cuál falló.
 	 */

@@ -15,9 +15,10 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.port.HashPort;
 /**
  * Implementación del caso de uso de autenticación de usuario.
  *
- * Por ahora es un stub: recibe los puertos de salida por constructor pero aún
- * no implementa la lógica de autenticación. Se completa en el ciclo TDD tras
- * definir las pruebas.
+ * Busca la credencial por correo, delega la verificación de la contraseña en
+ * la entidad Credential y devuelve la persona junto con la credencial
+ * autenticada. Todos los fallos lanzan InvalidCredentialsException para no
+ * revelar cuál falló.
  */
 @Service
 public class AuthenticateUserUseCaseImpl extends AuthenticateUserUseCase {

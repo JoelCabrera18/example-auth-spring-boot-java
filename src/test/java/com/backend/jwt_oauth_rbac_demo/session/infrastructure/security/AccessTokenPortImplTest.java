@@ -23,7 +23,7 @@ class AccessTokenPortImplTest {
 	private static final String SECRET = "clave-secreta-de-prueba-que-es-bastante-larga-para-hmac-sha256";
 	private static final long EXPIRATION_MS = 3600000; // 1 hora
 
-	private final AccessTokenPortImpl port = new AccessTokenPortImpl(SECRET, EXPIRATION_MS);
+	private final AccessTokenPortImpl port = new AccessTokenPortImpl(SECRET);
 
 	private static final Code SUBJECT = Code.of("11111111-1111-1111-1111-111111111111");
 	private static final Code SESSION_CODE = Code.of("22222222-2222-2222-2222-222222222222");

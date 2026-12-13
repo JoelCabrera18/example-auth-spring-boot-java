@@ -1,6 +1,7 @@
 package com.backend.jwt_oauth_rbac_demo.session.infrastructure.controllers;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,8 +33,13 @@ public class SessionController {
 	}
 
 	@GetMapping("/{sessionCode}")
-	public ResponseEntity<SessionResult> findOne(@PathVariable String sessionCode) {
-		SessionResult result = sessionService.findOne(new SessionCommand(Code.of(sessionCode)));
+	public ResponseEntity<SessionResult> findOne(
+		@PathVariable String sessionCode,
+		Authentication authentication
+	) {
+		SessionResult result = sessionService.findOne(
+			new SessionCommand(Code.of(sessionCode), Code.of(authentication.getName()))
+		);
 		return ResponseEntity.ok(result);
 	}
 

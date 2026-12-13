@@ -97,6 +97,23 @@ public class Person {
 		return new Person(personId, personCode, firstName, lastName, email, birthDate, photo, availabilityState);
 	}
 
+	/**
+	 * Crea una persona nueva.
+	 *
+	 * El identificador de persistencia aún no existe: se asigna al guardar.
+	 */
+	public static Person create(
+		Code personCode,
+		Name firstName,
+		Name lastName,
+		Email email,
+		LocalDate birthDate,
+		PhotoUrl photo,
+		String availabilityState
+	) {
+		return new Person(null, personCode, firstName, lastName, email, birthDate, photo, availabilityState);
+	}
+
 	public Map<String, Object> toPrimitives() {
 		Map<String, Object> primitives = new HashMap<>();
 		primitives.put("personId", this.personId);

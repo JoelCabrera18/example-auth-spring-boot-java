@@ -36,7 +36,7 @@ public class JwtTokenValidatorImpl extends JwtTokenPort {
 	private final SecretKey key;
 
 	public JwtTokenValidatorImpl(
-		@Value("${jwt.secret:cambiar-por-una-clave-secreta-muy-larga-en-produccion}") String secret
+		@Value("${jwt.secret}") String secret
 	) {
 		this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
 	}

@@ -40,7 +40,7 @@ public class SecurityConfig {
 				.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
 			)
 			.authorizeHttpRequests(auth -> auth
-				.requestMatchers("/auth/signin").permitAll()
+				.requestMatchers("/auth/signin", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",  "/seed/**").permitAll()
 				.anyRequest().authenticated()
 			)
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

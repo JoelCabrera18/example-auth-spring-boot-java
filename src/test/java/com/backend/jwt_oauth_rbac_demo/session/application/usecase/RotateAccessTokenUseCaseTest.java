@@ -4,13 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.backend.jwt_oauth_rbac_demo.session.application.usecase.fakes.FakeAccessTokenPort;
+import com.backend.jwt_oauth_rbac_demo.session.application.usecase.fakes.InMemoryPersonRepository;
 import com.backend.jwt_oauth_rbac_demo.session.application.usecase.fakes.InMemorySessionRepository;
+import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.AuthenticationType;
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.SessionStatus;
@@ -22,16 +25,21 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.usecase.contract.RotateAcc
 import com.backend.jwt_oauth_rbac_demo.session.domain.usecase.result.RotateAccessTokenResult;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.AccessToken;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
+import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Email;
+import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Name;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshTokenHash;
 
 @DisplayName("RotateAccessTokenUseCase")
 class RotateAccessTokenUseCaseTest {
 
 	private static final Code SESSION_CODE = Code.of("11111111-1111-1111-1111-111111111111");
+	private static final Code PERSON_CODE = Code.of("77777777-7777-4777-8777-777777777777");
 	private static final Long PERSON_ID = 1L;
 	private static final Long CREDENTIAL_ID = 2L;
-	private static final Instant CREATED_AT = Instant.parse("2026-12-13T10:00:00Z");
-	private static final Instant EXPIRES_AT = Instant.parse("2026-12-13T23:00:00Z");
+	// Relativas al reloj: la emisión de tokens usa Instant.now() y una ventana
+	// fija en el pasado haría fallar la prueba al día siguiente.
+	private static final Instant CREATED_AT = Instant.now();
+	private static final Instant EXPIRES_AT = CREATED_AT.plus(1, ChronoUnit.HOURS);
 
 	private static Session activeSessionWithTokens() {
 		Session session = Session.start(
@@ -54,7 +62,12 @@ class RotateAccessTokenUseCaseTest {
 		InMemorySessionRepository sessionRepository,
 		FakeAccessTokenPort accessTokenPort
 	) {
-		return new RotateAccessTokenUseCaseImpl(sessionRepository, accessTokenPort);
+		InMemoryPersonRepository personRepository = new InMemoryPersonRepository();
+		personRepository.add(Person.reconstitute(
+			PERSON_ID, PERSON_CODE, Name.of("Joel"), Name.of("Cabrera"),
+			Email.of("usuario@ejemplo.com"), null, null, "ACTIVE"
+		));
+		return new RotateAccessTokenUseCaseImpl(sessionRepository, personRepository, accessTokenPort);
 	}
 
 	@Nested
@@ -105,6 +118,11 @@ class RotateAccessTokenUseCaseTest {
 				.orElseThrow(() -> new AssertionError("Sesión no encontrada tras rotación"));
 			assertThat(updatedSession.getAccessTokenId()).isEqualTo(newAccessToken.tokenId());
 			assertThat(updatedSession.getAccessTokenIssuedAt()).isEqualTo(newAccessToken.issuedAt());
+
+			// El claim sub es el código de la persona y el token no outlive a la sesión
+			assertThat(accessTokenPort.lastClaims()).isNotNull();
+			assertThat(accessTokenPort.lastClaims().subject()).isEqualTo(PERSON_CODE);
+			assertThat(accessTokenPort.lastClaims().expiresAt()).isBeforeOrEqualTo(EXPIRES_AT);
 		}
 	}
 

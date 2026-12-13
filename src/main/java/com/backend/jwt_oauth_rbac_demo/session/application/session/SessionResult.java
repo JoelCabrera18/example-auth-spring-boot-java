@@ -4,13 +4,13 @@ import java.time.Instant;
 
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.AuthenticationType;
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.SessionStatus;
-import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
 
 /**
  * Resultado del servicio de sesión: proyección plana de la sesión, sin secretos.
  *
  * No expone el agregado {@link com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session}
- * ni el hash del refresh token.
+ * ni el hash del refresh token. Los campos son primitivos de transporte, así
+ * que la respuesta JSON no lleva envoltorios {@code {"value": ...}}.
  */
 public record SessionResult(
 
@@ -29,7 +29,7 @@ public record SessionResult(
 	 */
 	public record SessionSummary(
 
-		Code sessionCode,
+		String sessionCode,
 		SessionStatus status,
 		AuthenticationType authenticationType,
 		Instant createdAt,
@@ -39,8 +39,8 @@ public record SessionResult(
 	) {
 
 		public SessionSummary {
-			if (sessionCode == null) {
-				throw new IllegalArgumentException("The session code cannot be null");
+			if (sessionCode == null || sessionCode.isBlank()) {
+				throw new IllegalArgumentException("The session code cannot be null or blank");
 			}
 			if (status == null) {
 				throw new IllegalArgumentException("The session status cannot be null");

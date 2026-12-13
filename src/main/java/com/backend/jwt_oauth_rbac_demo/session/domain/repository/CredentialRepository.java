@@ -16,4 +16,6 @@ public abstract class CredentialRepository {
 	public abstract Optional<Credential> findByCode(Code credentialCode);
 
 	public abstract Optional<Credential> findByEmail(Email email);
+
+	public abstract Credential create(Credential credential);
 }

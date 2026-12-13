@@ -10,17 +10,22 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.backend.jwt_oauth_rbac_demo.session.application.usecase.fakes.InMemoryPersonRepository;
 import com.backend.jwt_oauth_rbac_demo.session.application.usecase.fakes.InMemorySessionRepository;
+import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.AuthenticationType;
 import com.backend.jwt_oauth_rbac_demo.session.domain.enumeration.SessionStatus;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.InvalidRefreshTokenException;
+import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionAccessDeniedException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotActiveException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotFoundException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.usecase.command.RevokeSessionCommand;
 import com.backend.jwt_oauth_rbac_demo.session.domain.usecase.contract.RevokeSessionUseCase;
 import com.backend.jwt_oauth_rbac_demo.session.domain.usecase.result.RevokeSessionResult;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Code;
+import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Email;
+import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.Name;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshToken;
 import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshTokenHash;
 
@@ -28,6 +33,8 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshTokenHa
 class SessionServiceTest {
 
 	private static final Code SESSION_CODE = Code.of("11111111-1111-1111-1111-111111111111");
+	private static final Code PERSON_CODE = Code.of("77777777-7777-4777-8777-777777777777");
+	private static final Code OTHER_PERSON_CODE = Code.of("88888888-8888-4888-8888-888888888888");
 	private static final Long PERSON_ID = 1L;
 	private static final Long CREDENTIAL_ID = 2L;
 	private static final Instant CREATED_AT = Instant.parse("2026-12-13T10:00:00Z");
@@ -62,7 +69,24 @@ class SessionServiceTest {
 		SessionRepositorySpy sessionRepository,
 		RevokeSessionUseCaseStub revokeSessionUseCase
 	) {
-		return new SessionServiceImpl(sessionRepository, revokeSessionUseCase);
+		return newService(sessionRepository, ownerPersonRepository(), revokeSessionUseCase);
+	}
+
+	private static SessionService newService(
+		SessionRepositorySpy sessionRepository,
+		InMemoryPersonRepository personRepository,
+		RevokeSessionUseCaseStub revokeSessionUseCase
+	) {
+		return new SessionServiceImpl(sessionRepository, personRepository, revokeSessionUseCase);
+	}
+
+	private static InMemoryPersonRepository ownerPersonRepository() {
+		InMemoryPersonRepository personRepository = new InMemoryPersonRepository();
+		personRepository.add(Person.reconstitute(
+			PERSON_ID, PERSON_CODE, Name.of("Joel"), Name.of("Cabrera"),
+			Email.of("usuario@ejemplo.com"), null, null, "ACTIVE"
+		));
+		return personRepository;
 	}
 
 	@Nested
@@ -93,11 +117,11 @@ class SessionServiceTest {
 
 			SessionService service = newService(sessionRepository, revokeSessionUseCase);
 
-			SessionResult result = service.findOne(new SessionCommand(SESSION_CODE));
+			SessionResult result = service.findOne(new SessionCommand(SESSION_CODE, PERSON_CODE));
 
 			assertThat(result).isNotNull();
 			assertThat(result.session()).isNotNull();
-			assertThat(result.session().sessionCode()).isEqualTo(SESSION_CODE);
+			assertThat(result.session().sessionCode()).isEqualTo(SESSION_CODE.value());
 			assertThat(result.session().status()).isEqualTo(SessionStatus.ACTIVE);
 			assertThat(result.session().authenticationType()).isEqualTo(AuthenticationType.LOCAL);
 			assertThat(result.session().createdAt()).isEqualTo(CREATED_AT);
@@ -118,8 +142,26 @@ class SessionServiceTest {
 
 			SessionService service = newService(sessionRepository, revokeSessionUseCase);
 
-			assertThatThrownBy(() -> service.findOne(new SessionCommand(SESSION_CODE)))
+			assertThatThrownBy(() -> service.findOne(new SessionCommand(SESSION_CODE, PERSON_CODE)))
 				.isInstanceOf(SessionNotFoundException.class);
+		}
+
+		@Test
+		@DisplayName("lanza SessionAccessDeniedException cuando el solicitante no es el dueño")
+		void throwsWhenRequesterIsNotOwner() {
+			SessionRepositorySpy sessionRepository = new SessionRepositorySpy();
+			sessionRepository.add(activeSessionWithTokens());
+
+			InMemoryPersonRepository personRepository = new InMemoryPersonRepository();
+			personRepository.add(Person.reconstitute(
+				PERSON_ID + 1, OTHER_PERSON_CODE, Name.of("Otra"), Name.of("Persona"),
+				Email.of("otra@ejemplo.com"), null, null, "ACTIVE"
+			));
+
+			SessionService service = newService(sessionRepository, personRepository, new RevokeSessionUseCaseStub());
+
+			assertThatThrownBy(() -> service.findOne(new SessionCommand(SESSION_CODE, OTHER_PERSON_CODE)))
+				.isInstanceOf(SessionAccessDeniedException.class);
 		}
 	}
 
@@ -146,7 +188,7 @@ class SessionServiceTest {
 
 			assertThat(result).isNotNull();
 			assertThat(result.session()).isNotNull();
-			assertThat(result.session().sessionCode()).isEqualTo(SESSION_CODE);
+			assertThat(result.session().sessionCode()).isEqualTo(SESSION_CODE.value());
 			assertThat(result.session().status()).isEqualTo(SessionStatus.REVOKED);
 			assertThat(result.session().revokedAt()).isEqualTo(REVOKED_AT);
 

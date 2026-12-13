@@ -74,7 +74,8 @@ public class JpaSessionRepository extends SessionRepository {
 		return springRepository.findActiveByCode(
 			UUID.fromString(sessionCode.value()),
 			SessionStatus.ACTIVE,
-			at
+			at,
+			UUID.fromString(accessTokenId.value())
 		).isPresent();
 	}
 }

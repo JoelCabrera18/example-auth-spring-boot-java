@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
@@ -43,8 +44,10 @@ class GenerateTokensUseCaseTest {
 	private static final Code CREDENTIAL_CODE = Code.of("33333333-3333-3333-3333-333333333333");
 	private static final Long PERSON_ID = 1L;
 	private static final Long CREDENTIAL_ID = 2L;
-	private static final Instant CREATED_AT = Instant.parse("2026-12-13T10:00:00Z");
-	private static final Instant EXPIRES_AT = Instant.parse("2026-12-13T23:00:00Z");
+	// Relativas al reloj: la emisión de tokens usa Instant.now() y una ventana
+	// fija en el pasado haría fallar la prueba al día siguiente.
+	private static final Instant CREATED_AT = Instant.now();
+	private static final Instant EXPIRES_AT = CREATED_AT.plus(1, ChronoUnit.HOURS);
 
 	private static Session activeSessionWithoutTokens() {
 		return Session.start(
@@ -147,6 +150,11 @@ class GenerateTokensUseCaseTest {
 			assertThat(sessionRepository.updatedSession).isNotNull();
 			assertThat(sessionRepository.updatedSession.getRefreshTokenHash()).isEqualTo(generatedRefreshToken().hash());
 			assertThat(sessionRepository.updatedSession.getAccessTokenId()).isEqualTo(accessToken().tokenId());
+
+			// El claim sub es el código de la persona y el token no outlive a la sesión
+			assertThat(accessTokenPort.lastClaims()).isNotNull();
+			assertThat(accessTokenPort.lastClaims().subject()).isEqualTo(PERSON_CODE);
+			assertThat(accessTokenPort.lastClaims().expiresAt()).isBeforeOrEqualTo(EXPIRES_AT);
 		}
 	}
 

@@ -1,12 +1,16 @@
 package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 
+import java.time.Duration;
 import java.time.Instant;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
+import com.backend.jwt_oauth_rbac_demo.session.domain.exception.CredentialNotFoundException;
+import com.backend.jwt_oauth_rbac_demo.session.domain.exception.PersonNotFoundException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotActiveException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotFoundException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionTokensAlreadyBoundException;
@@ -73,6 +77,7 @@ public class GenerateTokensUseCaseImpl extends GenerateTokensUseCase {
 	}
 
 	@Override
+	@Transactional
 	public GenerateTokensResult execute(GenerateTokensCommand command) {
 		if (command == null) {
 			throw new IllegalArgumentException("The command cannot be null");
@@ -96,12 +101,12 @@ public class GenerateTokensUseCaseImpl extends GenerateTokensUseCase {
 		}
 
 		Person person = personRepository.findById(session.getPersonId())
-			.orElseThrow(() -> new SessionNotFoundException(
+			.orElseThrow(() -> new PersonNotFoundException(
 				"No se encontró la persona asociada a la sesión " + command.sessionCode()
 			));
 
 		Credential credential = credentialRepository.findById(session.getCredentialId())
-			.orElseThrow(() -> new SessionNotFoundException(
+			.orElseThrow(() -> new CredentialNotFoundException(
 				"No se encontró la credencial asociada a la sesión " + command.sessionCode()
 			));
 
@@ -114,7 +119,7 @@ public class GenerateTokensUseCaseImpl extends GenerateTokensUseCase {
 			tokenId,
 			session.getAuthenticationType(),
 			now,
-			session.getExpiresAt()
+			session.accessTokenExpiresAt(now, Duration.ofSeconds(ACCESS_TOKEN_TTL_SECONDS))
 		);
 
 		AccessToken accessToken = accessTokenPort.issue(claims);

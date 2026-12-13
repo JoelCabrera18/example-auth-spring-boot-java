@@ -40,7 +40,7 @@ public class CredentialOrmMapper {
 			domain.getAuthenticationType(),
 			domain.isEnabled(),
 			domain.getLastAuthenticatedAt(),
-			null // person: se establece por el servicio de aplicación antes de persistir
+			null // person: el repositorio JPA la resuelve por personId antes de persistir
 		);
 	}
 }

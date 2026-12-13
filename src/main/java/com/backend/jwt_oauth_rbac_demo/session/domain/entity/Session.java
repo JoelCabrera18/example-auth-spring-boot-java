@@ -1,5 +1,6 @@
 package com.backend.jwt_oauth_rbac_demo.session.domain.entity;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -241,6 +242,24 @@ public class Session {
 	 */
 	public boolean isCurrentAccessToken(Code accessTokenId, Instant at) {
 		return isActiveAt(at) && this.accessTokenId != null && this.accessTokenId.equals(accessTokenId);
+	}
+
+	/**
+	 * Calcula la expiración de un access token emitido en el instante dado con
+	 * el TTL indicado, sin superar la expiración de la sesión.
+	 */
+	public Instant accessTokenExpiresAt(Instant issuedAt, Duration ttl) {
+		if (issuedAt == null || ttl == null) {
+			throw new SessionInvalidExpirationException("La emisión y el TTL del access token son obligatorios");
+		}
+		Instant candidate = issuedAt.plus(ttl);
+		Instant bounded = candidate.isAfter(this.expiresAt) ? this.expiresAt : candidate;
+		if (!bounded.isAfter(issuedAt)) {
+			throw new SessionNotActiveException(
+				"La sesión " + this.sessionCode.value() + " está por expirar; no se puede emitir un access token"
+			);
+		}
+		return bounded;
 	}
 
 	public void revoke(Instant revokedAt) {

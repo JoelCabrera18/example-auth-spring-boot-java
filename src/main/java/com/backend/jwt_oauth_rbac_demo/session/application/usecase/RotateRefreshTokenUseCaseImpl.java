@@ -1,5 +1,8 @@
 package com.backend.jwt_oauth_rbac_demo.session.application.usecase;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotActiveException;
 import com.backend.jwt_oauth_rbac_demo.session.domain.exception.SessionNotFoundException;
@@ -20,6 +23,7 @@ import com.backend.jwt_oauth_rbac_demo.session.domain.valueobject.RefreshTokenHa
  * Para una sesión ACTIVE con tokens vinculados, genera un nuevo refresh token
  * y su hash, vincula el nuevo hash en la sesión e invalida el anterior.
  */
+@Service
 public class RotateRefreshTokenUseCaseImpl extends RotateRefreshTokenUseCase {
 
 	private final SessionRepository sessionRepository;
@@ -46,6 +50,7 @@ public class RotateRefreshTokenUseCaseImpl extends RotateRefreshTokenUseCase {
 	}
 
 	@Override
+	@Transactional
 	public RotateRefreshTokenResult execute(RotateRefreshTokenCommand command) {
 		if (command == null) {
 			throw new IllegalArgumentException("The command cannot be null");

@@ -38,4 +38,11 @@ public class InMemoryCredentialRepository extends CredentialRepository {
 	public Optional<Credential> findByEmail(Email email) {
 		return Optional.ofNullable(byEmail.get(email));
 	}
+
+	@Override
+	public Credential create(Credential credential) {
+		byCode.put(credential.getCredentialCode(), credential);
+		byEmail.put(credential.getEmail(), credential);
+		return credential;
+	}
 }

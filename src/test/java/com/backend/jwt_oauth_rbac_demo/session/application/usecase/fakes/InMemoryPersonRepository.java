@@ -30,4 +30,10 @@ public class InMemoryPersonRepository extends PersonRepository {
 	public Optional<Person> findByCode(Code personCode) {
 		return Optional.ofNullable(byCode.get(personCode));
 	}
+
+	@Override
+	public Person create(Person person) {
+		byCode.put(person.getPersonCode(), person);
+		return person;
+	}
 }

@@ -72,6 +72,18 @@ public class SessionOrmEntity {
 	@JoinColumn(name = "credential_id", nullable = false)
 	private CredentialOrmEntity credential;
 
+	@Column(name = "refresh_token_hash")
+	private String refreshTokenHash;
+
+	@Column(name = "access_token_id")
+	private UUID accessTokenId;
+
+	@Column(name = "access_token_issued_at")
+	private Instant accessTokenIssuedAt;
+
+	@Column(name = "access_token_expires_at")
+	private Instant accessTokenExpiresAt;
+
 	@OneToMany(mappedBy = "session")
 	private List<TokenOrmEntity> tokens;
 

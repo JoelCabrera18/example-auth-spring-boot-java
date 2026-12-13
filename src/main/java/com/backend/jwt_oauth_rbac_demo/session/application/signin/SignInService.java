@@ -1,6 +1,7 @@
 package com.backend.jwt_oauth_rbac_demo.session.application.signin;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Credential;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
@@ -54,6 +55,7 @@ public class SignInService extends SignIn {
 	}
 
 	@Override
+	@Transactional
 	public SignInResult execute(SignInCommand command) {
 		if (command == null) {
 			throw new IllegalArgumentException("The command cannot be null");
@@ -76,13 +78,13 @@ public class SignInService extends SignIn {
 
 		return new SignInResult(
 			new SignInResult.UserSummary(
-				person.getPersonCode(),
-				person.getFirstName(),
-				person.getLastName(),
-				person.getEmail()
+				person.getPersonCode().value(),
+				person.getFirstName().value(),
+				person.getLastName().value(),
+				person.getEmail().value()
 			),
 			new SignInResult.SessionSummary(
-				session.getSessionCode(),
+				session.getSessionCode().value(),
 				session.getStatus(),
 				session.getAuthenticationType(),
 				session.getCreatedAt(),
@@ -90,8 +92,11 @@ public class SignInService extends SignIn {
 			),
 			new SignInResult.TokenSummary(
 				SignInResult.TokenSummary.BEARER,
-				tokens.accessToken(),
-				tokens.refreshToken(),
+				tokens.accessToken().value(),
+				tokens.accessToken().tokenId().value(),
+				tokens.accessToken().issuedAt(),
+				tokens.accessToken().expiresAt(),
+				tokens.refreshToken().value(),
 				tokens.sessionExpiresAt()
 			)
 		);

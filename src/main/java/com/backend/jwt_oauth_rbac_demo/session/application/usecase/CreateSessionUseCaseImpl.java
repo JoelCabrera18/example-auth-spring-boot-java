@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Session;
 import com.backend.jwt_oauth_rbac_demo.session.domain.entity.Person;
@@ -55,6 +56,7 @@ public class CreateSessionUseCaseImpl extends CreateSessionUseCase {
 	}
 
 	@Override
+	@Transactional
 	public CreateSessionResult execute(CreateSessionCommand command) {
 		if (command == null) {
 			throw new IllegalArgumentException("The command cannot be null");
