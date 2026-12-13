@@ -1,0 +1,24 @@
+# ============================================
+# Dockerfile de desarrollo - jwt-oauth-rbac-demo
+# ============================================
+FROM eclipse-temurin:17-jdk
+
+WORKDIR /app
+
+# Copiar archivos de configuración de Maven (capa cacheada si no cambia el pom)
+COPY pom.xml .
+COPY .mvn .mvn
+COPY mvnw mvnw.cmd ./
+
+# Descargar dependencias para evitar re-descargarlas en cada build
+RUN ./mvnw dependency:go-offline -q
+
+# Copiar código fuente (en compose se sobrescribe con el volumen ./src)
+COPY src src
+
+# Puerto de la aplicación Spring Boot
+EXPOSE 8080
+
+# Ejecutar en modo desarrollo con hot-reload
+# Compose monta ./src para reflejar cambios sin reconstruir la imagen
+CMD ["./mvnw", "spring-boot:run"]

@@ -1,0 +1,45 @@
+name: auth-api
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: api-app-dev
+    ports:
+      - "${APP_PORT}:8080"
+    volumes:
+      - ./src:/app/src  # Hot-reload: monta el código fuente
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRATION=${JWT_EXPIRATION}
+      - TOTP_ISSUER=${TOTP_ISSUER}
+    depends_on:
+      - db
+    networks:
+      - api-auth-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: api-db-dev
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${DB_LOCAL_PORT}:5432"
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    networks:
+      - api-auth-network
+
+volumes:
+  postgres_data_dev:
+
+networks:
+  api-auth-network:
+    driver: bridge
