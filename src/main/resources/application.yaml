@@ -34,3 +34,19 @@ jwt:
 # ============================================
 totp:
   issuer: ${TOTP_ISSUER:jwt-oauth-rbac-demo}
+
+# ============================================
+# OpenAPI / Swagger UI
+# Documentación en /swagger-ui.html y contrato en /v3/api-docs
+# ============================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    # Conserva el token introducido en "Authorize" entre recargas de la página
+    persist-authorization: true
+    display-request-duration: true
